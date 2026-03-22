@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediTrack Pro | Hospital Staff Coordination</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* HealthAssist Pro Palette */
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --medical-teal: #0d9488;
+            --medical-teal-hover: #0f766e;
+            --medical-teal-light: #f0fdfa;
+            --medical-teal-border: #ccfbf1;
+            --text-main: #0f172a;
+            --text-slate: #475569;
+            --text-dim: #64748b;
+            --danger: #be123c;
+            --danger-light: #fff1f2;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-clinical: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        /* Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-light); }
+        ::-webkit-scrollbar-thumb { background: var(--medical-teal); border-radius: 10px; }
+
+        /* Typography */
+        h1, h2, h3 { font-weight: 800; color: var(--text-main); }
+        .gradient-text {
+            color: var(--medical-teal);
+        }
+
+        /* HealthAssist Pro UI Components */
+        .glass-card {
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-clinical);
+        }
+
+        .teal-card {
+            background: var(--medical-teal-light);
+            border: 1px solid var(--medical-teal-border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: var(--transition);
+            color: var(--medical-teal-hover);
+        }
+        .teal-card h4 { color: var(--text-slate); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .teal-card h3, .teal-card h2 { color: var(--medical-teal); }
+        .teal-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+        .btn-primary { background: var(--medical-teal); color: white; }
+        .btn-primary:hover { background: var(--medical-teal-hover); transform: scale(1.02); }
+        .btn-outline { border: 2px solid var(--medical-teal); color: var(--medical-teal); background: transparent; }
+        .btn-outline:hover { background: var(--medical-teal-light); }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Layout */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0;
+        }
+        .logo { font-weight: 800; text-decoration: none; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        section { padding: 140px 0 60px; display: none; animation: fadeIn 0.4s ease; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Emergency Bar */
+        #emergencyBar {
+            position: fixed; top: 72px; width: 100%; background: var(--danger);
+            color: white; padding: 12px; text-align: center; z-index: 999;
+            display: none; font-weight: 700; text-transform: uppercase; font-size: 0.85rem;
+            box-shadow: 0 4px 10px rgba(190, 18, 60, 0.3);
+        }
+
+        /* Dashboard Specific */
+        .dashboard-layout { display: grid; grid-template-columns: 260px 1fr 300px; gap: 25px; }
+        .sidebar-links { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+        .s-link { 
+            padding: 12px 15px; text-decoration: none; color: var(--text-dim); 
+            border-radius: 12px; display: flex; align-items: center; gap: 10px; font-weight: 600;
+        }
+        .s-link:hover, .s-link.active { background: var(--medical-teal-light); color: var(--medical-teal); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th { text-align: left; padding: 18px; color: var(--text-dim); border-bottom: 2px solid var(--bg-light); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; font-weight: 500; color: var(--text-slate); }
+
+        .status-pill { padding: 4px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; background: var(--medical-teal-light); color: var(--medical-teal); border: 1px solid var(--medical-teal-border); text-transform: uppercase; }
+
+        /* Inputs */
+        input, select, textarea {
+            width: 100%; padding: 14px; background: #f1f5f9; 
+            border: 1px solid #e2e8f0; border-radius: 12px; color: var(--text-main); outline: none; margin-bottom: 15px; font-weight: 500;
+        }
+        input:focus { border-color: var(--medical-teal); background: white; box-shadow: 0 0 0 4px var(--medical-teal-border); }
+        label { font-size: 0.75rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; display: block; }
+
+        /* Business Model Grid */
+        .biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+
+        @media (max-width: 1024px) { .dashboard-layout { grid-template-columns: 1fr; } .sidebar, .right-panel { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- Emergency Alert -->
+    <div id="emergencyBar">
+        <i data-lucide="alert-circle"></i> EMERGENCY BROADCAST: <span id="alertText">Code Blue - Ward 4B</span>
+        <button onclick="closeEmergency()" style="background:none; border:none; color:white; margin-left:15px; cursor:pointer; font-weight: 900;">✕</button>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo" onclick="showSection('hero')">
+            <i data-lucide="activity" style="color: var(--medical-teal); fill: var(--medical-teal-light);"></i> 
+            <span style="color: var(--medical-teal);">MediTrack</span><span style="color: var(--text-main);">Pro</span>
+        </a>
+        <div style="display: flex; gap: 25px; align-items: center;">
+            <div id="clock" style="font-family: monospace; color: var(--medical-teal); font-weight: 700; background: var(--medical-teal-light); padding: 5px 12px; border-radius: 8px;">00:00:00</div>
+            <div class="nav-menu" id="publicNav">
+                <button class="btn btn-primary" onclick="showSection('login')">Staff Portal</button>
+            </div>
+            <div id="privateNav" style="display: none;">
+                <button class="btn btn-danger btn-sm admin-only" onclick="triggerEmergency()">Broadcast Alert</button>
+                <button class="btn btn-outline" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Landing Section -->
+    <section id="hero" class="active">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: center;">
+                <div>
+                    <h1 style="font-size: 3.5rem; color: var(--text-main);">Hospital Staff <span class="gradient-text">Coordination</span> System</h1>
+                    <p style="font-size: 1.1rem; color: var(--text-dim); margin: 20px 0 40px; font-weight: 500;">Real-time management for ward logs, patient vitals, and emergency responses. Optimized for clinical precision and staff safety.</p>
+                    <div style="display: flex; gap: 15px;">
+                        <button class="btn btn-primary" onclick="showSection('login')">Enter Portal</button>
+                        <button class="btn btn-outline" onclick="showSection('market')">Platform Analysis</button>
+                    </div>
+                </div>
+                <div class="glass-card" style="text-align: center; padding: 50px; border: 2px solid var(--medical-teal-border);">
+                    <i data-lucide="shield-check" style="width: 80px; height: 80px; color: var(--medical-teal); margin-bottom: 20px;"></i>
+                    <h2 style="margin-bottom: 10px; color: var(--medical-teal);">MediTrack Core</h2>
+                    <p style="color: var(--text-dim); font-weight: 600;">Enhancing clinical workflow by 40% with smart coordination.</p>
+                </div>
+            </div>
+
+            <!-- Problem / Solution Pitch Cards -->
+            <div style="margin-top: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px;">
+                <div class="teal-card">
+                    <i data-lucide="frown" style="margin-bottom: 15px;"></i>
+                    <h3>The Problem</h3>
+                    <p>Manual logbooks and verbal handovers cause 60% of clinical errors in busy Indian wards.</p>
+                </div>
+                <div class="teal-card" style="background: var(--medical-teal); color: white;">
+                    <i data-lucide="check-circle" style="margin-bottom: 15px; color: white;"></i>
+                    <h3 style="color: white;">The Solution</h3>
+                    <p style="color: rgba(255,255,255,0.9);">A unified digital ecosystem that syncs vitals, tasks, and staff rosters in one clinical dashboard.</p>
+                </div>
+                <div class="teal-card">
+                    <i data-lucide="trending-up" style="margin-bottom: 15px; color: #2563eb;"></i>
+                    <h3>Market Size</h3>
+                    <p>Over 80% of Tier 2/3 hospitals in emerging markets lack modern coordination tools.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Section -->
+    <section id="login">
+        <div class="container" style="max-width: 450px;">
+            <div class="glass-card">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <i data-lucide="lock" style="color: var(--medical-teal); margin-bottom: 10px;"></i>
+                    <h2>Access Portal</h2>
+                </div>
+                <div style="display: flex; gap: 10px; margin-bottom: 25px;">
+                    <button class="btn btn-outline" style="flex:1" id="roleStaff" onclick="setRole('staff')">Staff</button>
+                    <button class="btn btn-outline" style="flex:1" id="rolePatient" onclick="setRole('patient')">Patient</button>
+                </div>
+                <label>User ID</label>
+                <input type="text" id="userId" placeholder="Enter 'admin' or 'patient'">
+                <label>Password</label>
+                <input type="password" placeholder="••••••••">
+                <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="handleLogin()">Sign In to Portal</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminDash">
+        <div class="container">
+            <div class="dashboard-layout">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="glass-card" style="padding: 20px; border-radius: 15px;">
+                        <h3 style="color: var(--medical-teal); font-size: 1rem; margin-bottom: 10px; text-transform: uppercase;">Control Panel</h3>
+                        <div class="sidebar-links">
+                            <a href="#" class="s-link active"><i data-lucide="layout-dashboard"></i> Overview</a>
+                            <a href="#" class="s-link" onclick="showSection('upload')"><i data-lucide="file-up"></i> Log Ward Entry</a>
+                            <a href="#" class="s-link"><i data-lucide="users"></i> Patient Census</a>
+                            <a href="#" class="s-link"><i data-lucide="calendar"></i> Shift Roster</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+                        <div class="teal-card"><h4>Occupancy</h4><h2>92%</h2></div>
+                        <div class="teal-card"><h4>Staff Active</h4><h2>14</h2></div>
+                        <div class="teal-card" style="background: var(--danger-light); border-color: #fecaca;">
+                            <h4 style="color: var(--danger);">Critical</h4>
+                            <h2 style="color: var(--danger);">2</h2>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding: 0; overflow: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 25px;">
+                            <h3 style="font-size: 1.1rem;">Live Ward Logs</h3>
+                            <input type="text" id="tableSearch" placeholder="Search census..." style="width: 200px; margin: 0; font-size: 0.8rem; padding: 10px;" onkeyup="searchTable()">
+                        </div>
+                        <table id="patientTable">
+                            <thead>
+                                <tr>
+                                    <th>Patient Name</th>
+                                    <th>Unit/Ward</th>
+                                    <th>Current Vitals</th>
+                                    <th>Clinical Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>James Wilson</td>
+                                    <td>ICU-Slot 1</td>
+                                    <td>120/80 BP | 98.6F</td>
+                                    <td><span class="status-pill">Stable</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Maria Garcia</td>
+                                    <td>Ward 3 - B4</td>
+                                    <td>145/95 BP | 101F</td>
+                                    <td><span class="status-pill" style="color: var(--danger); background: var(--danger-light); border-color: #fecaca;">Critical</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar -->
+                <div class="right-panel">
+                    <div class="glass-card" style="margin-bottom: 20px; padding: 20px;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 15px;">Asset Inventory</h4>
+                        <div style="margin-top: 10px;">
+                            <div style="display: flex; justify-content: space-between;"><small>Oxygen Reserves</small><small style="color: var(--danger);">20%</small></div>
+                            <div style="height: 8px; background: #f1f5f9; border-radius: 4px; margin: 8px 0 15px;">
+                                <div style="width: 20%; background: var(--danger); height: 100%; border-radius: 4px;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;"><small>Blood Units (O+)</small><small>80%</small></div>
+                            <div style="height: 8px; background: #f1f5f9; border-radius: 4px; margin: 8px 0;">
+                                <div style="width: 80%; background: var(--medical-teal); height: 100%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card" style="padding: 20px;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 15px;">On-Call Duty</h4>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <div class="teal-card" style="padding: 12px; font-size: 0.75rem; font-weight: 700;">DR. SARAH (CARDIOLOGY)</div>
+                            <div class="teal-card" style="padding: 12px; font-size: 0.75rem; font-weight: 700;">DR. ARJUN (TRAUMA)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload">
+        <div class="container" style="max-width: 600px;">
+            <div class="glass-card">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <i data-lucide="file-plus" style="color: var(--medical-teal);"></i>
+                    <h3>New Ward Entry</h3>
+                </div>
+                <p style="color: var(--text-dim); margin-bottom: 25px; font-size: 0.9rem;">Sync real-time patient data with the hospital's central ledger.</p>
+                <form id="logForm" onsubmit="submitLog(event)">
+                    <label>Patient Full Name</label>
+                    <input type="text" id="ptName" required placeholder="John Doe">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div><label>Ward/Unit</label><input type="text" id="ptWard" placeholder="e.g. 4B"></div>
+                        <div><label>Bed Assigned</label><input type="text" id="ptBed" placeholder="e.g. 12"></div>
+                    </div>
+                    <label>Current Vitals (BP / HR / Temp)</label>
+                    <input type="text" id="ptVitals" placeholder="120/80 - 72 - 98.4">
+                    <label>Clinical Observations</label>
+                    <textarea id="ptNotes" rows="4" placeholder="Enter notes for next shift..."></textarea>
+                    <div style="display: flex; gap: 12px; margin-top: 10px;">
+                        <button type="submit" class="btn btn-primary" style="flex:2; justify-content: center;">Authorize & Save</button>
+                        <button type="button" class="btn btn-outline" style="flex:1; justify-content: center;" onclick="showSection('adminDash')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Patient Dashboard -->
+    <section id="patientDash">
+        <div class="container">
+            <div class="glass-card" style="margin-bottom: 30px; background: var(--medical-teal); color: white; border: none;">
+                <h1 style="color: white; font-size: 2rem;">Patient Portal: James Wilson</h1>
+                <p style="opacity: 0.9; font-weight: 500;">Ward ICU-Slot 1 | Patient ID: #MT-2026-09</p>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 350px; gap: 30px;">
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="clipboard-list" style="color: var(--medical-teal);"></i> Observation History
+                    </h3>
+                    <div id="patientHistory">
+                        <div class="teal-card" style="margin-bottom: 15px; background: white;">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 10px;">
+                                <strong style="color: var(--medical-teal);">Morning Clinical Round</strong>
+                                <span class="status-pill" style="font-size: 0.6rem;">08:00 AM</span>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--text-slate);">Vitals registered at 120/80. Patient shows positive response to stimuli. Fluid intake stable.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar-links" style="margin: 0; gap: 20px;">
+                    <div class="glass-card" style="padding: 25px;">
+                        <h3 style="font-size: 1rem; margin-bottom: 15px;">Treatment Plan</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-slate);">💊 Amoxicillin <br><small style="color: var(--text-dim);">Dose: 12:00 PM</small></p>
+                            <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-slate);">💊 Paracetamol <br><small style="color: var(--text-dim);">Dose: 04:00 PM</small></p>
+                        </div>
+                        <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 20px 0;">
+                        <button class="btn btn-outline" style="width: 100%; justify-content: center;">Call Nurse Station</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Section -->
+    <section id="market">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 40px;">MediTrack Pro <span class="gradient-text">Market Impact</span></h2>
+            <div class="biz-grid">
+                <div class="teal-card" style="text-align: center;">
+                    <h2 style="font-size: 2.5rem;">69k+</h2>
+                    <p style="font-weight: 700;">Hospitals Globally</p>
+                </div>
+                <div class="teal-card" style="text-align: center; background: var(--medical-teal); color: white;">
+                    <h2 style="font-size: 2.5rem; color: white;">80%</h2>
+                    <p style="font-weight: 700; color: white;">Modern Tool Gap</p>
+                </div>
+                <div class="teal-card" style="text-align: center;">
+                    <h2 style="font-size: 2.5rem;">$12B</h2>
+                    <p style="font-weight: 700;">Target TAM by 2027</p>
+                </div>
+            </div>
+            <div class="glass-card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 25px; border-bottom: 2px solid var(--bg-light); padding-bottom: 15px;">Execution Framework</h3>
+                <div class="biz-grid" style="grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                    <div class="teal-card"><strong>Partners</strong><br><small>Public & Private Healthcare Chains</small></div>
+                    <div class="teal-card"><strong>Value Prop</strong><br><small>Safety, Sync & Clinical Efficiency</small></div>
+                    <div class="teal-card"><strong>Delivery</strong><br><small>B2B Enterprise SaaS Model</small></div>
+                    <div class="teal-card"><strong>Revenue</strong><br><small>Monthly Per-Bed Subscription</small></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 60px 0; color: var(--text-dim); font-size: 0.8rem; font-weight: 600;">
+        &copy; 2026 MediTrack Pro | HealthAssist Pro Ecosystem. All Rights Reserved.
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Clock Function
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+
+        // State Management
+        let userRole = 'staff';
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function setRole(role) {
+            userRole = role;
+            document.getElementById('roleStaff').classList.toggle('btn-primary', role === 'staff');
+            document.getElementById('rolePatient').classList.toggle('btn-primary', role === 'patient');
+            
+            // UI Visual Feedback for outline buttons
+            if(role === 'staff') {
+                document.getElementById('rolePatient').classList.add('btn-outline');
+                document.getElementById('roleStaff').classList.remove('btn-outline');
+            } else {
+                document.getElementById('roleStaff').classList.add('btn-outline');
+                document.getElementById('rolePatient').classList.remove('btn-outline');
+            }
+        }
+
+        function handleLogin() {
+            const id = document.getElementById('userId').value.toLowerCase();
+            document.getElementById('publicNav').style.display = 'none';
+            document.getElementById('privateNav').style.display = 'flex';
+
+            if (id === 'admin' || userRole === 'staff') {
+                showSection('adminDash');
+                document.querySelectorAll('.admin-only').forEach(e => e.style.display = 'block');
+            } else {
+                showSection('patientDash');
+                document.querySelectorAll('.admin-only').forEach(e => e.style.display = 'none');
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        // Dashboard Functions
+        function searchTable() {
+            const input = document.getElementById('tableSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#patientTable tbody tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(input) ? '' : 'none';
+            });
+        }
+
+        function submitLog(e) {
+            e.preventDefault();
+            const name = document.getElementById('ptName').value;
+            const vitals = document.getElementById('ptVitals').value;
+            const ward = document.getElementById('ptWard').value;
+
+            // Add to Table
+            const tbody = document.querySelector('#patientTable tbody');
+            const newRow = `<tr>
+                <td style="font-weight: 700; color: var(--medical-teal);">${name}</td>
+                <td>Unit ${ward}</td>
+                <td>${vitals}</td>
+                <td><span class="status-pill">Update Sent</span></td>
+            </tr>`;
+            tbody.insertAdjacentHTML('afterbegin', newRow);
+
+            alert("Patient clinical log synced with central station.");
+            showSection('adminDash');
+        }
+
+        function triggerEmergency() {
+            const bar = document.getElementById('emergencyBar');
+            bar.style.display = 'block';
+            bar.style.animation = 'pulse 1.5s infinite alternate';
+        }
+
+        function closeEmergency() {
+            document.getElementById('emergencyBar').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
